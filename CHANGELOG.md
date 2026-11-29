@@ -2,6 +2,19 @@
 
 All notable changes to Snitch are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [2.2.0] - 2026-11-29
+
+### Changed
+
+- The mod that costs the most is marked SLOWEST instead of Leader.
+- The other mods show their share of the frame ("2 %", "<1 %") instead of "+x.xx ms" behind the top row.
+- A legend line under the standings explains the numbers: "ms = time per frame. 16.7 ms = 60 fps."
+- The web dashboard and the phone remote use the same words, and their game rows follow the mods.
+
+### For mod authors
+
+- Nothing to change: `Snitch.Api`, the console commands and the data on port 6140 stay the same.
+
 ## [2.1.0] - 2026-11-16
 
 ### Changed

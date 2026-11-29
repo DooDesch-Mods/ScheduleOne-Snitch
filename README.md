@@ -48,7 +48,7 @@
 | | |
 |---|---|
 | ![Compact overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-compact.jpg) | ![Expanded overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-expanded.jpg) |
-| Compact overlay (F6): leader and gaps on one shared ms scale | Expanded overlay: every mod's rows and panel |
+| Compact overlay (F6): ms per frame on one shared scale, the slowest mod marked, the others as a share of the frame | Expanded overlay: every mod's rows and panel |
 | ![Web dashboard](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/web-dashboard.jpg) | ![Phone remote](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/phone-remote.jpg) |
 | Web dashboard with the same bibs and colours | Phone remote |
 
@@ -188,7 +188,7 @@ shows the running count.
 
 The compact overlay shows `Last stutter: <ms> - <cause>` and a count per cause. The game's own work is the grey
 Game block below the mods, one row per kind of engine work (Scripts without the mods' share, Rendering, Physics,
-...); it never takes the LEADER place. The log gets one `[snitch] stutter` line per stutter:
+...); it never takes the SLOWEST place. The log gets one `[snitch] stutter` line per stutter:
 
 ```
 [snitch] stutter 61.2 ms (median 11.4) GC x1 cause: Garbage collection +48.3 | mod: Chassis | garbage since the last collection 38.1 MB: Chassis 21.4 MB (56%), (outside mod code) 12.2 MB (32%), ... | steps: ...

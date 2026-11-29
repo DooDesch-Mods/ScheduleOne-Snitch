@@ -320,7 +320,7 @@ def main():
     check("overlay: the Game block has one row per kind of game work (2-3 in compact)",
           2 <= len(rows) <= 3 and all(g.startswith("Game ") and len(g) > 5 for g in rows), names)
     check("overlay: the Game block has no '(unattributed)' row", "unattributed" not in names, names)
-    check("overlay: the leader is a mod, not the game", lead not in ("", "-") and not lead.startswith("Game"), names)
+    check("overlay: the slowest row is a mod, not the game", lead not in ("", "-") and not lead.startswith("Game"), names)
 
     case(slot, "snitch burn 80", "outside any section", "Scripts")
     time.sleep(1.0)

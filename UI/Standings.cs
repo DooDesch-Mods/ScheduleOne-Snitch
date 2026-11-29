@@ -91,7 +91,8 @@ namespace Snitch.UI
         public string Group;
         public string Label;
         public double Ms;
-        public double Gap;
+        /// <summary>Share of the mean frame time over the same window, in percent; 0 for DNF and the game row.</summary>
+        public double Share;
         public double MaxMs;
         public double Calls;
         public int Rank;
@@ -261,7 +262,7 @@ namespace Snitch.UI
             }
 
             // The game's own row (everything outside a section) is most of every frame and would always lead, so it
-            // follows the mods instead of racing them; the leader and the gaps are among the mods only.
+            // follows the mods instead of racing them; the slowest mod is chosen among the mods only.
             result.Sort((x, y) =>
             {
                 if (x.Dnf != y.Dnf) return x.Dnf ? 1 : -1;
@@ -273,12 +274,13 @@ namespace Snitch.UI
                 return c != 0 ? c : string.CompareOrdinal(x.Key, y.Key);
             });
 
-            double leader = result.Count > 0 && !result[0].Dnf && !Identity.IsUnattributed(result[0].Group) ? result[0].Ms : 0.0;
+            // Each mod's cost as a share of the whole frame, so "2 %" reads the same at any frame rate.
+            double frameMs = FrameMs(windowSeconds);
             for (int i = 0; i < result.Count; i++)
             {
                 result[i].Rank = i + 1;
                 bool game = Identity.IsUnattributed(result[i].Group);
-                result[i].Gap = result[i].Dnf || game ? 0.0 : Math.Max(0.0, leader - result[i].Ms);
+                result[i].Share = result[i].Dnf || game || !(frameMs > 0.0) ? 0.0 : result[i].Ms / frameMs * 100.0;
             }
             return result;
         }

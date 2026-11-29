@@ -104,10 +104,11 @@
   }
 
   function updateRow(o, r, i, scale) {
-    // The game row (r.u) follows the mods and never leads: it is most of every frame, not a mod's cost.
-    var isLeader = i === 0 && !r.dnf && !r.u;
-    setCls(o.mark, isLeader ? 'mark' : 'nomark');
-    setCls(o.el, r.dnf ? 'row dnf' : isLeader ? 'row lead' : r.u ? 'row game' : 'row');
+    // The first row is the slowest mod. The game row (r.u) follows the mods and is never marked: it is most of
+    // every frame, not a mod's cost.
+    var isSlowest = i === 0 && !r.dnf && !r.u;
+    setCls(o.mark, isSlowest ? 'mark' : 'nomark');
+    setCls(o.el, r.dnf ? 'row dnf' : isSlowest ? 'row lead' : r.u ? 'row game' : 'row');
     paintBib(o.bib, r.bib, r.c);
     var full = r.g + (r.n && r.n !== r.g ? ' ' + r.n : '');
     setText(o.name, full.length > NAME_MAX ? full.substring(0, NAME_MAX - 3) + '...' : full);
@@ -118,10 +119,15 @@
     if (o.fc !== r.c) { o.fc = r.c; o.fill.style.backgroundColor = r.c; }
     setText(o.ms, r.dnf ? '' : ms(r.ms) + ' ms');
     if (r.dnf) setText(o.gt, 'DNF ' + ago(r.silent));
-    else if (isLeader) setText(o.gt, 'LEADER');
+    else if (isSlowest) setText(o.gt, 'SLOWEST');
     else if (r.u) setText(o.gt, '');
-    else setText(o.gt, '+' + r.gap.toFixed(2) + ' ms');
-    setCls(o.gt, r.dnf ? 'gt red' : isLeader ? 'gt chip' : 'gt');
+    else setText(o.gt, share(r.share));
+    setCls(o.gt, r.dnf ? 'gt red' : isSlowest ? 'gt chip' : 'gt');
+  }
+
+  // A mod's share of the whole frame: "2 %", and "<1 %" below one percent so a small cost never reads as zero.
+  function share(p) {
+    return !(p >= 1) ? '<1 %' : Math.round(p) + ' %';
   }
 
   function renderRows(st) {

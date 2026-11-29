@@ -809,11 +809,31 @@ def main():
 
     code, out = evaluate(slot, "document.getElementById('rows').textContent")
     check("bib 0 (the game row) is listed", code == 0 and "game" in out.lower(), out)
-    check("leader word is shown", code == 0 and "leader" in out.lower(), out)
+    check("SLOWEST chip is shown", code == 0 and "SLOWEST" in out, out)
+    check("no LEADER word and no '+x.xx ms' gap left", code == 0 and "leader" not in out.lower()
+          and re.search(r"\+\d+\.\d\d ms", out) is None, out)
     code, out = evaluate(slot, "(function () { var r = document.querySelector('.row.lead .name'); "
                                "return r ? r.textContent : ''; })()")
     lead_name = out.strip().splitlines()[-1] if out.strip() else ""
-    check("the leader is a mod, not the game row", code == 0 and lead_name != "" and not lead_name.startswith("Game"), out)
+    check("the slowest row is a mod, not the game row", code == 0 and lead_name != "" and not lead_name.startswith("Game"), out)
+    # Every other running mod shows its share of the frame: "2 %" or "<1 %". The game rows stay empty.
+    code, out = evaluate(slot, "Array.prototype.map.call(document.querySelectorAll('#rows > .row:not(.lead):not(.game):not(.dnf) .gt'), "
+                               "function (e) { return e.textContent; }).join('|') + '#' + "
+                               "Array.prototype.map.call(document.querySelectorAll('#rows > .game .gt'), "
+                               "function (e) { return e.textContent; }).join('|')")
+    tail = out.strip().splitlines()[-1] if out.strip() else "#"
+    mods_txt, _, game_txt = tail.partition("#")
+    shares = [s for s in mods_txt.split("|") if s != ""]
+    check("other mod rows show the frame share ('N %' or '<1 %')",
+          code == 0 and all(re.fullmatch(r"(<1|\d{1,3}) %", s) for s in shares), tail)
+    check("game rows show no value in the share column", code == 0 and game_txt.replace("|", "") == "", tail)
+    code, out = evaluate(slot, "(function () { var e = document.getElementById('legend'); "
+                               "var r = e ? e.getBoundingClientRect() : null; "
+                               "return (e ? e.textContent : '') + '|' + (r ? Math.round(r.height) : 0); })()")
+    leg = out.strip().splitlines()[-1] if out.strip() else ""
+    leg_txt, _, leg_h = leg.partition("|")
+    check("compact legend line is shown", leg_txt == "ms = time per frame. 16.7 ms = 60 fps."
+          and leg_h.isdigit() and int(leg_h) > 0, leg)
 
     # The game's time is a block below the mods, one row per kind of game work (Scripts, Rendering, ...).
     code, out = evaluate(slot, "document.querySelectorAll('#rows > *:not(.game)').length")
@@ -853,8 +873,8 @@ def main():
     compact_named = len([b for b in compact_bibs if b.strip().isdigit() and b.strip() != "0"])
     check("compact lists bib 0", code == 0 and "0" in [b.strip() for b in compact_bibs], out)
 
-    # Scale: the ladder step of the web dashboard. The leader's bar width is ms / scale, so the exposed scale must be
-    # the first ladder step >= the leader's ms (a value within 2 % of a step may land on either side).
+    # Scale: the ladder step of the web dashboard. The slowest mod's bar width is ms / scale, so the exposed scale must
+    # be the first ladder step >= its ms (a value within 2 % of a step may land on either side).
     ladder = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 33, 50, 100, 250, 500, 1000]
     code, out = evaluate(slot, "document.getElementById('rows').getAttribute('data-scale')")
     scale = float(re.search(r"\d+(\.\d+)?", out).group(0)) if re.search(r"\d+(\.\d+)?", out) else -1
@@ -863,13 +883,13 @@ def main():
     m = re.search(r"\d+(\.\d+)?", out2)
     lead_ms = float(m.group(0)) if m else -1
     expected = {next((x for x in ladder if x >= v), float(-(-v // 1))) for v in (lead_ms * 0.98, lead_ms * 1.02)} if lead_ms > 0 else set()
-    check("bar scale is a step of the dashboard ladder and fits the leader",
-          scale in ladder and scale in expected, f"scale={scale} leader_ms={lead_ms} expected={sorted(expected)}")
+    check("bar scale is a step of the dashboard ladder and fits the slowest mod",
+          scale in ladder and scale in expected, f"scale={scale} slowest_ms={lead_ms} expected={sorted(expected)}")
 
     check("segbtn.on is white on navy, not yellow",
           bool(re.search(r"\.segbtn\.on\s*\{[^}]*background-color:\s*#FFFFFF", css, re.I))
           and not re.search(r"\.segbtn[^{]*\{[^}]*F2C200", css, re.I), css_path)
-    check("leader chip is the only other yellow fill (.gt.chip, .mark)",
+    check("SLOWEST chip is the only other yellow fill (.gt.chip, .mark)",
           len(re.findall(r"F2C200", css, re.I)) == 2, "")
     check("no fixed ink colour on the bib rules (set per team colour by script)",
           not re.search(r"\.(bib|bibi|pbib)\s*\{[^}]*[;{ ]color:", css, re.I), "")

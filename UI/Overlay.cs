@@ -815,7 +815,7 @@ namespace Snitch.UI
                 Str(sb, "c", color);
                 Num(sb, "rank", r.Rank);
                 Num(sb, "ms", rows[i].Value);
-                Num(sb, "gap", 0);
+                Num(sb, "share", 0);
                 Num(sb, "max", 0);
                 Num(sb, "calls", 0);
                 Bool(sb, "dnf", false);
@@ -888,7 +888,7 @@ namespace Snitch.UI
                 Str(sb, "c", Identity.Color(r.Group));
                 Num(sb, "rank", r.Rank);
                 Num(sb, "ms", r.Ms);
-                Num(sb, "gap", r.Gap);
+                Num(sb, "share", r.Share);
                 Num(sb, "max", r.MaxMs);
                 Num(sb, "calls", r.Calls);
                 Bool(sb, "dnf", r.Dnf);

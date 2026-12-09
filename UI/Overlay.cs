@@ -310,8 +310,9 @@ namespace Snitch.UI
 
                 var canvas = _root.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                // Above the game's HUD, below a Sideload notice or the phone.
-                canvas.sortingOrder = 29000;
+                // Above the game's HUD and full-screen mod editors in the main menu (Personify and the Side Hustle
+                // pages use 30000-30100), below the Sideload surface console (31000) and the notices (32000).
+                canvas.sortingOrder = 30500;
 
                 // The page has to be active to be built (TextMeshPro measures text only after its Awake), so the
                 // background build hides it by alpha instead.

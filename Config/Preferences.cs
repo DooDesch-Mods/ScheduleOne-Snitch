@@ -59,9 +59,9 @@ namespace Snitch.Config
             _enableInMp = Create("EnableInMultiplayer", true, "Enable in multiplayer",
                 "ON (default): profiling/measurement runs locally on every peer (safe - read-only). State-mutating " +
                 "features (the ablation A/B harness, NPC/trash 'off' levers) always stay host-only regardless. OFF: do nothing in MP.");
-            _autoStart = Create("AutoStart", false, "Auto-start sampling on world load",
+            _autoStart = Create("AutoStart", false, "Auto-start sampling in the main menu and the world",
                 "OFF (default): you arm sampling manually with 'snitch start'. ON: begin sampling automatically when " +
-                "you enter the world. Leave OFF unless you want the profiler always running.");
+                "the main menu comes up and when you enter the world. Leave OFF unless you want the profiler always running.");
             _autoInstrument = Create("AutoInstrument", true, "Auto-instrument other mods",
                 "ON (default): while sampling, every other loaded mod's per-frame methods (OnUpdate etc.) are timed " +
                 "automatically and shown as '<Mod>.OnUpdate' - so any mod's frame cost appears with no code on its side. " +

@@ -28,7 +28,11 @@ namespace Snitch.UI
             if (_freed) return;
             if (!PlayerSingleton<PlayerCamera>.InstanceExists || SceneState.Current == null)
             {
-                Core.Log?.Warning("[overlay] no player camera or scene state yet, the cursor stays as it is.");
+                // No player: the main menu, where the cursor is already free and there is no game state to push.
+                // Escape is the menu's own there, so F6 closes the overlay.
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                Core.Log?.Msg("[overlay] no player (main menu), the cursor is already free.");
                 return;
             }
             try

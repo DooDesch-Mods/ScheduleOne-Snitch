@@ -13,7 +13,8 @@ namespace Snitch
 {
     /// <summary>
     /// MelonLoader entry point for the Snitch profiler. It installs the modder API bridge, the console bridge
-    /// ("snitch ..."), and the local data server, then drives the sampling engine each in-world frame.
+    /// ("snitch ..."), and the local data server, then drives the sampling engine each frame
+    /// in the main menu and in the world.
     /// Everything stays idle (near-zero cost) until explicitly armed with "snitch start".
     /// </summary>
     public sealed class Core : MelonMod
@@ -22,7 +23,12 @@ namespace Snitch
         public static MelonLogger.Instance Log { get; private set; }
         internal static HarmonyLib.Harmony HarmonyInst { get; private set; }
 
-        private bool _inWorld;
+        // True in the main menu and in the world, so a stutter in a menu mod is measured as well; loading scenes
+        // stay out. _scene is the scene that turned it on, so an additive scene unloading does not switch it off.
+        private bool _profiled;
+        private string _scene = "";
+
+        private static bool Profiled(string sceneName) => sceneName == "Main" || sceneName == "Menu";
 
         public override void OnInitializeMelon()
         {
@@ -72,13 +78,15 @@ namespace Snitch
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            _inWorld = sceneName == "Main";
+            _profiled = Profiled(sceneName);
+            if (_profiled) _scene = sceneName;
             SnitchCore.LastScene = sceneName;
-            if (_inWorld && Preferences.Enabled)
+            if (_profiled && Preferences.Enabled)
             {
                 SnitchCore.RegisterBuiltins();
                 // Discover each mod's SnitchProbe now (not just on 'snitch start') so per-mod panels, counters and
-                // log channels exist as soon as you enter the world - the overlay is usable without arming sampling.
+                // log channels exist as soon as the main menu is up - the overlay is usable without arming sampling.
+                // AutoStart begins a fresh window per scene, so menu and world numbers are not mixed.
                 Snitch.Vanilla.AutoInstrument.DiscoverProbes();
                 if (Preferences.AutoStart) SnitchCore.Start();
             }
@@ -86,19 +94,16 @@ namespace Snitch
 
         public override void OnSceneWasUnloaded(int buildIndex, string sceneName)
         {
-            _inWorld = false;
+            if (sceneName == _scene) _profiled = false;
             Snitch.UI.Overlay.SceneChanged();
         }
 
         public override void OnUpdate()
         {
             SnitchServer.Pump();   // drain dashboard control actions onto the main thread (cheap when idle)
-            if (_inWorld)
-            {
-                Snitch.UI.Overlay.ApplyPending();
-                Snitch.UI.Overlay.Tick();
-            }
-            if (!_inWorld) return;
+            if (!_profiled) return;
+            Snitch.UI.Overlay.ApplyPending();
+            Snitch.UI.Overlay.Tick();
             if (Preferences.Enabled) SnitchCore.Tick();
         }
 

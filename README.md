@@ -29,6 +29,7 @@
 
 ## Features
 
+- **Main menu and world** - sampling, the F6 overlay and the dashboard work in the main menu too, so a stutter in a menu mod is measured as well.
 - **Frame time** distribution + fps + GC pressure - the load-bearing, build-independent truth.
 - **Section costs** - time named code sections (yours via the API, or vanilla hot paths like `NPCMovement.Update`).
 - **Unattributed time** - the part of a frame that ran inside no section at all, reported as its own line. When a frame is far worse than the median and the sections did not grow with it, Snitch says so instead of implying the rest is fine.
@@ -88,7 +89,7 @@ profiler is idle until you run `snitch start`.
 |---|---|---|
 | `Enabled` | `true` | Master switch. OFF = Snitch does nothing. |
 | `EnableInMultiplayer` | `true` | Profiling runs locally on every peer; state-mutating levers stay host-only. |
-| `AutoStart` | `false` | Begin sampling automatically on world load. |
+| `AutoStart` | `false` | Begin sampling automatically in the main menu and on world load. |
 | `TimeModPatches` | `true` | Also time other mods' Harmony patches, so a stutter inside a patch is charged to its mod. The wrappers go in a few per frame after `snitch start`. |
 | `SpikeFactor` | `1.5` | How much worse than the window median a frame has to be to count as a bad frame in the unattributed report. |
 | `PollHz` | `4` | How often state providers + counters are sampled (frame-time is every frame). |

@@ -15,7 +15,7 @@ mod's systems. Its in-game overlay is a race-standings table (compact, expandabl
 combined log timeline and a live **web dashboard** so you can see frame times, section costs, and entity-state
 distributions in real time, and make your mod (or vanilla gameplay) faster.
 
-![Version](https://img.shields.io/badge/version-2.2.0-blue)
+![Version](https://img.shields.io/badge/version-2.2.1-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-orange)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.x-green)
 ![S1API](https://img.shields.io/badge/S1API-required-purple)
@@ -29,6 +29,7 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 
 ## Features
 
+- **Main menu and world** - sampling, the F6 overlay and the dashboard work in the main menu too, so a stutter in a menu mod is measured as well.
 - **Frame time** distribution + fps + GC pressure - the load-bearing, build-independent truth.
 - **Section costs** - time named code sections (yours, or vanilla hot paths like `NPCMovement.Update`).
 - **Unattributed time** - an `(unattributed)` row for the part of a frame that ran inside no section at all, and how much of your worst frames it cannot explain.

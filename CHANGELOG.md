@@ -2,6 +2,19 @@
 
 All notable changes to Snitch are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [2.2.1] - 2026-12-09
+
+### Changed
+
+- Snitch now runs in the main menu too: overlay (F6), sampling and dashboard work there, so stutters in menu mods
+  like Personify can be measured.
+- The overlay draws above full-screen menu pages such as the Personify editor.
+- `AutoStart` starts sampling in the main menu and again on world load, each scene with fresh numbers.
+
+### For mod authors
+
+- Nothing to change: `Snitch.Api`, the console commands and the data on port 6140 stay the same.
+
 ## [2.2.0] - 2026-11-29
 
 ### Changed

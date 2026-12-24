@@ -2,6 +2,21 @@
 
 All notable changes to Snitch are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [2.3.0] - 2026-12-24
+
+### Added
+
+- Create report button in the overlay (press F6 twice): it measures for 30 s and copies a report file. Paste it in
+  Discord with Ctrl+V and the mod's author sees what is slow.
+- The report lists frame rate, slowest mods, stutters, PC, graphics settings and every mod with its version.
+- Your Windows name, PC name, player names, Steam ids and folder paths are taken out of the report.
+- `snitch report share` makes the same report from the console. The files are in `Mods/Snitch/reports`.
+
+### For mod authors
+
+- Ask a player who reports lag for a Create report file. It starts with a summary, the full tables follow.
+- Nothing to change in your mod: `Snitch.Api` and the data on port 6140 stay the same.
+
 ## [2.2.1] - 2026-12-09
 
 ### Changed

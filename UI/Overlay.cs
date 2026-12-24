@@ -238,7 +238,7 @@ namespace Snitch.UI
             if (now - _lastStatusCheck >= 1.0)
             {
                 _lastStatusCheck = now;
-                string key = StatusNote() + "|" + PhoneActive;
+                string key = StatusNote() + "|" + PhoneActive + "|" + Reporting.ModderReport.Message;
                 if (key != _statusKey) { _statusKey = key; _dirty = true; }
             }
 
@@ -592,6 +592,13 @@ namespace Snitch.UI
                 return "ok";
             }));
             s.OnCall("snitch.dashboard", _ => Call("snitch.dashboard", () => { Core.OpenDashboard(); return "ok"; }));
+            s.OnCall("snitch.report", _ => Call("snitch.report", () =>
+            {
+                // While it measures the player has to be able to play, and the compact card gives the mouse back.
+                if (Reporting.ModderReport.Request()) _pending = OverlayMode.Compact;
+                _dirty = true;
+                return "ok";
+            }));
             s.OnCall("snitch.phone", a => Call("snitch.phone", () =>
             {
                 Core.SetLanRemote(a == "1");
@@ -907,6 +914,7 @@ namespace Snitch.UI
             sb.Append(",\"qr\":").Append(_qrUrl.Length > 0 && _qrUrl[0] != '\u0001' ? "true" : "false");
             sb.Append(",\"url\":\"").Append(WireProtocol.Esc(phoneActive ? PhoneLine() : "")).Append("\"}");
             Str(sb, "note", expanded ? StatusNote() : "");
+            Str(sb, "report", Reporting.ModderReport.Message);
 
             if (expanded)
             {

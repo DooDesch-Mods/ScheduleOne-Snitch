@@ -89,6 +89,7 @@ namespace Snitch
                     case "where": Log(p.Length > 2 ? Overlay.Where(p[2]) : "usage: snitch where <elementId>"); break;
                     case "servertest": ServerTest(p); break;
                     case "qrurl": Log("qr url " + (Snitch.UI.QrImage.Build() == null ? "none" : Snitch.UI.QrImage.Url)); break;
+                    case "redact": Log("redacted: " + Reporting.Redactor.Clean(string.Join(" ", p, 2, Math.Max(0, p.Length - 2)))); break;
                     case "inputstate": Log(Snitch.UI.OverlayInput.Describe()); break;
                     case "escape": Log(Snitch.UI.OverlayInput.PressEscape()); break;
                     case "burn": Log(Snitch.Testing.SpikeKit.Arm(p)); break;
@@ -131,10 +132,10 @@ namespace Snitch
             Log("commands: open [all] | close [all] | layout reset | start | stop | status | frame | top [n] | sections | states [id] | counters | "
                 + "unattributed | engine [n|map] | garbage | deep [on|off] | patches [on|off|list|status] | "
                 + "panels | act <actionId> | toggle <toggleId> [on|off] | slider <sliderId> [value] | dashboard | log [<channel>|all] [n] | "
-                + "vanilla [on|off] | lan [on|off] | ablate <lever> | levers | report [md|csv|all]  "
+                + "vanilla [on|off] | lan [on|off] | ablate <lever> | levers | report [md|csv|all|share]  "
                 + "('open' shows the compact standings; 'open all' opens the windows; 'close' hides the overlay; "
                 + "'layout reset' puts the overlay windows back to their default places; 'engine' lists the engine's own work "
-                + "and the recent stutters with their cause; 'garbage' lists who allocated what since sampling started; 'deep on' times the game's own scripts by class, which costs frame time)");
+                + "and the recent stutters with their cause; 'garbage' lists who allocated what since sampling started; 'deep on' times the game's own scripts by class, which costs frame time; 'report share' makes the report file for a modder and puts it on the clipboard)");
 #if DEBUG
             Log("debug: where <elementId> logs the screen centre of an overlay element. "
                 + "burn <ms> [section|patch|behaviour|coroutine|game] | burn gc | burn garbage [net] makes a test stutter.");
@@ -355,6 +356,11 @@ namespace Snitch
 
         private static void Report(string fmt)
         {
+            if (fmt == "share")
+            {
+                Log(Reporting.ModderReport.Request() ? "measuring, the report follows on its own." : Reporting.ModderReport.Message);
+                return;
+            }
             if (fmt != "md" && fmt != "csv" && fmt != "all") fmt = "all";
             try { string paths = Reporting.ReportWriter.Write(fmt); Log("report written: " + paths); }
             catch (Exception e) { Log("report failed: " + e.Message); }

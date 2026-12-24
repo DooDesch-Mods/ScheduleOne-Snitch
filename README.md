@@ -35,6 +35,7 @@
 - **Unattributed time** - the part of a frame that ran inside no section at all, reported as its own line. When a frame is far worse than the median and the sections did not grow with it, Snitch says so instead of implying the rest is fine.
 - **Stutter causes** - every step of the engine's frame is timed, so each stutter is named: the mod that caused it (its OnUpdate, Harmony patch, MonoBehaviour or coroutine), a garbage collection with the mod that made most of the garbage, or the kind of game work (scripts, rendering, physics, loading, ...). The overlay shows the last stutter and its cause.
 - **Harmony patch timing** - opt-in wrapping of every other mod's prefixes, postfixes and finalizers, so per-frame cost that lives in a patch on a vanilla method shows up under the mod that owns it.
+- **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings and mod list, without names or Steam ids. Paste it in Discord with Ctrl+V.
 - **State distributions** - NPCs by movement/visibility, trash by physics state, quests by state, and your own.
 - **Per-mod panels** - any mod that reports data gets its own panel (counters, state, text, action buttons, toggles) in the expanded in-game overlay and the web dashboard.
 - **Log timeline** - a combined, chronological view of every mod's log output, with per-mod filtering.
@@ -103,7 +104,7 @@ profiler is idle until you run `snitch start`.
 The in-game overlay is a Sideload surface of Snitch's own - press
 **F6** (preference `OverlayKey`) to step hidden, compact standings, expanded; `snitch open` / `snitch open all` / `snitch close` do the same.
 
-Expanded is a set of windows: Standings (the rows, Start/Stop, Reset, Dashboard, Phone), States, and one window per mod with its panel. Drag a window by its title bar, resize it from the grip in the bottom-right corner, click it to bring it to the front, close it with its x. The Windows strip in Standings reopens closed windows and has Reset layout (console: `snitch layout reset`). Positions, sizes and open state are remembered (preference `OverlayLayout`). The compact card is moved by holding Alt and dragging its header.
+Expanded is a set of windows: Standings (the rows, Start/Stop, Reset, Dashboard, Phone, Create report), States, and one window per mod with its panel. Drag a window by its title bar, resize it from the grip in the bottom-right corner, click it to bring it to the front, close it with its x. The Windows strip in Standings reopens closed windows and has Reset layout (console: `snitch layout reset`). Positions, sizes and open state are remembered (preference `OverlayLayout`). The compact card is moved by holding Alt and dragging its header.
 
 Snitch's own console:
 
@@ -120,6 +121,7 @@ Snitch's own console:
 - `snitch vanilla on` - attribute CPU cost to vanilla hot paths (e.g. `NPCMovement.Update/FixedUpdate`).
 - `snitch ablate <lever>` - measure a subsystem's causal frame cost (built-in `npc` lever; `snitch levers` lists them).
 - `snitch report [md|csv|all]` - export to `Mods/Snitch/runs/`.
+- `snitch report share` - the same as the Create report button; the file is in `Mods/Snitch/reports/`.
 
 Or open the **web dashboard** at **[snitch.doodesch.de](https://snitch.doodesch.de)** (or the copy bundled
 offline at `http://localhost:6140/`) - it auto-connects and shows frame times, section costs, and state

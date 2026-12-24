@@ -37,6 +37,12 @@ namespace Snitch.Engine
 
         internal static bool Active => _active;
 
+        /// <summary>Seconds sampled without a break in this scene. A frame counts for one second at most, so a
+        /// loading hitch or a paused game does not fill it.</summary>
+        internal static double MeasuredSeconds { get; private set; }
+
+        internal static void ResetMeasured() { MeasuredSeconds = 0.0; }
+
         internal static void RegisterBuiltins()
         {
             if (_registered) return;
@@ -51,6 +57,7 @@ namespace Snitch.Engine
             RegisterBuiltins();
             if (CapsJson == null) CapsJson = WireProtocol.BuildCaps();
             _active = true;
+            ResetMeasured();
             FrameSampler.ResetGcWindow();
             SectionProfiler.Reset();
             Attribution.Reset();
@@ -91,6 +98,7 @@ namespace Snitch.Engine
 
             double frameMs = FrameSampler.Tick();
             LastFrame = Time.frameCount;
+            MeasuredSeconds += Math.Min(1.0, frameMs / 1000.0);
 
             _pollAccum += Time.unscaledDeltaTime;
             float interval = 1f / Preferences.PollHz;

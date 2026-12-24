@@ -38,7 +38,8 @@ button { font-family: "Barlow"; }
 .btn.on { background-color: #14213D; color: #FFFFFF; }
 
 .ctl { flex-direction: row; align-items: center; padding: 8px 12px; }
-.hint { color: #4A5568; font-size: 13px; }
+.ctl .btn { flex-shrink: 0; white-space: nowrap; }
+.hint { flex-shrink: 1; min-width: 0; color: #4A5568; font-size: 13px; }
 
 .pair { flex-direction: row; align-items: center; padding: 8px 12px; background-color: #FFFFFF; border-top: 1px solid #E6E9ED; }
 .qr { width: 132px; height: 132px; color: #FFFFFF; }
@@ -97,6 +98,7 @@ button { font-family: "Barlow"; }
 .ll.e { color: #D7262E; }
 .states { margin-top: 4px; }
 .st { color: #4A5568; font-size: 14px; padding: 2px 0; }
+.rep { background-color: #FFF6CC; font-size: 15px; font-weight: 600; padding: 6px 12px; }
 .note { color: #D7262E; font-size: 14px; font-weight: 600; padding: 4px 12px 0 12px; }
 
 /* Hover and press feedback. Only paint-only properties (background, border-color, outline, box-shadow): Sideload

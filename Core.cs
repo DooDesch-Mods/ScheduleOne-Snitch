@@ -79,7 +79,11 @@ namespace Snitch
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             _profiled = Profiled(sceneName);
-            if (_profiled) _scene = sceneName;
+            if (_profiled)
+            {
+                _scene = sceneName;
+                SnitchCore.ResetMeasured();   // menu and world numbers are not mixed in one report
+            }
             SnitchCore.LastScene = sceneName;
             if (_profiled && Preferences.Enabled)
             {
@@ -105,6 +109,7 @@ namespace Snitch
             Snitch.UI.Overlay.ApplyPending();
             Snitch.UI.Overlay.Tick();
             if (Preferences.Enabled) SnitchCore.Tick();
+            Snitch.Reporting.ModderReport.Tick();
         }
 
         /// <summary>

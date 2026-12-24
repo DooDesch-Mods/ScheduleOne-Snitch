@@ -14,7 +14,7 @@
 > alongside a combined log timeline and a live **[web dashboard](https://snitch.doodesch.de)** so you can see
 > frame times, section costs, and entity-state distributions in real time.
 
-![Version](https://img.shields.io/badge/version-2.2.1-blue)
+![Version](https://img.shields.io/badge/version-2.3.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-orange)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.x-green)
 ![S1API](https://img.shields.io/badge/S1API-required-purple)
@@ -53,6 +53,10 @@
 | Compact overlay (F6): ms per frame on one shared scale, the slowest mod marked, the others as a share of the frame | Expanded overlay: every mod's rows and panel |
 | ![Web dashboard](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/web-dashboard.jpg) | ![Phone remote](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/phone-remote.jpg) |
 | Web dashboard with the same bibs and colours | Phone remote |
+
+![Create report button](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/create-report.jpg)
+
+Create report: one click measures for 30 s and copies a report file for the mod's author.
 
 ## Requirements
 

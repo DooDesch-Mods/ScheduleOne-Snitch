@@ -19,7 +19,7 @@ Snitch has a public API. If you are building a mod that needs what it provides, 
   ```
 
 - Declare the load dependency: `[assembly: MelonAdditionalDependencies("Snitch")]`.
-- Thunderstore: add `DooDesch-Snitch-2.2.1` to the `dependencies` of your `manifest.json`.
+- Thunderstore: add `DooDesch-Snitch-2.3.0` to the `dependencies` of your `manifest.json`.
 
 ## Where the API is
 

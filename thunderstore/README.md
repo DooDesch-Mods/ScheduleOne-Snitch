@@ -21,7 +21,7 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 ![S1API](https://img.shields.io/badge/S1API-required-purple)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/snitch.svg)](https://polyfill.doomods.com/mod/snitch)
 
-[![MLVScan Snitch.dll](https://mlvscan.com/attestations/att_cpHXPcIlCqeY6cNyVMLSNQG5/badge.svg)](https://mlvscan.com/attestations/att_cpHXPcIlCqeY6cNyVMLSNQG5)
+[![MLVScan Snitch.dll](https://mlvscan.com/attestations/att_N2nx9HR1zZoQ4wKcN3w8M_Cj/badge.svg)](https://mlvscan.com/attestations/att_N2nx9HR1zZoQ4wKcN3w8M_Cj)
 
 ![Snitch 2.0.0 - race standings](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/header.jpg)
 

@@ -50,14 +50,21 @@ namespace Snitch.Reporting
 
         private static string BuildMarkdown()
         {
-            FrameStats f = SnitchCore.LatestFrame;
             var sb = new StringBuilder(4096);
             sb.AppendLine("# Snitch profiler report");
             sb.AppendLine();
             sb.AppendLine("- generated: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", Inv));
             sb.AppendLine("- scene: `" + SnitchCore.LastScene + "`   active: " + SnitchCore.Active);
             sb.AppendLine();
-            sb.AppendLine("## Frame time (load-bearing)");
+            AppendMeasurements(sb, true);
+            return sb.ToString();
+        }
+
+        /// <summary>Every measured table. Without <paramref name="withSections"/> the caller lists the sections itself.</summary>
+        internal static void AppendMeasurements(StringBuilder sb, bool withSections)
+        {
+            FrameStats f = SnitchCore.LatestFrame;
+            sb.AppendLine("## Frame time, last " + f.Samples + " frames");
             sb.AppendLine();
             sb.AppendLine("| mean ms | median | p95 | p99 | min | max | mean fps | min fps | gc0/1k | gc1/1k | samples |");
             sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
@@ -142,18 +149,21 @@ namespace Snitch.Reporting
             }
             sb.AppendLine();
 
-            sb.AppendLine("## Sections (by ms/frame)");
-            sb.AppendLine();
-            var rows = SnitchCore.LatestSections;
-            if (rows == null || rows.Count == 0) sb.AppendLine("_none_");
-            else
+            if (withSections)
             {
-                sb.AppendLine("| label | group | ms/frame | % frame | calls/frame | max ms |");
-                sb.AppendLine("|---|---|---|---|---|---|");
-                foreach (SectionRow r in rows)
-                    sb.AppendLine($"| `{r.Label}` | {r.Group} | {F(r.MsPerFrame)} | {F(r.PctFrame)} | {F(r.Calls)} | {F(r.MaxMs)} |");
+                sb.AppendLine("## Sections (by ms/frame)");
+                sb.AppendLine();
+                var rows = SnitchCore.LatestSections;
+                if (rows == null || rows.Count == 0) sb.AppendLine("_none_");
+                else
+                {
+                    sb.AppendLine("| label | group | ms/frame | % frame | calls/frame | max ms |");
+                    sb.AppendLine("|---|---|---|---|---|---|");
+                    foreach (SectionRow r in rows)
+                        sb.AppendLine($"| `{r.Label}` | {r.Group} | {F(r.MsPerFrame)} | {F(r.PctFrame)} | {F(r.Calls)} | {F(r.MaxMs)} |");
+                }
+                sb.AppendLine();
             }
-            sb.AppendLine();
 
             sb.AppendLine("## Counters");
             sb.AppendLine();
@@ -187,7 +197,6 @@ namespace Snitch.Reporting
             sb.AppendLine("_ProfilerRecorder engine counters are inert in this IL2CPP build; frame-time + GC are the truth. " +
                 "Vanilla section costs are self-measured (only wrapped methods) and include a small patch overhead. " +
                 "Everything not inside a wrapped section is reported as unattributed rather than left out._");
-            return sb.ToString();
         }
 
         private static string SectionsCsv()

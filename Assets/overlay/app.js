@@ -63,6 +63,7 @@
   $('run').onclick = function () { call('snitch.sampling', state && state.active ? 'stop' : 'start'); };
   $('reset').onclick = function () { call('snitch.sampling', 'reset'); };
   $('dash').onclick = function () { call('snitch.dashboard'); };
+  $('report').onclick = function () { call('snitch.report'); };
   $('phone').onclick = function () { call('snitch.phone', state && state.phone && (state.phone.on || state.phone.want) ? '0' : '1'); };
 
   // ---- standings ----
@@ -777,10 +778,13 @@
     var last = lastStutter(st.stut);
     setText($('stut'), last);
     setShow($('stut'), last.length > 0);
-    setText($('chint'), st.key + ' to open · hold Alt to move');
+    setText($('chint'), st.key + ' again to create a report · hold Alt to move');
     var note = expanded && st.note ? st.note : '';
     setText($('note'), note);
     setShow($('note'), note.length > 0);
+    var rep = st.report || '';
+    setText($('rep'), rep);
+    setShow($('rep'), rep.length > 0);
     var showPair = expanded && st.phone && st.phone.on && st.phone.qr;
     setShow($('pair'), showPair);
     if (showPair) setText($('pairu'), st.phone.url);

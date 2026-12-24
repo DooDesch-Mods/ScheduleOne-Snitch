@@ -34,6 +34,7 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 - **Section costs** - time named code sections (yours, or vanilla hot paths like `NPCMovement.Update`).
 - **Unattributed time** - an `(unattributed)` row for the part of a frame that ran inside no section at all, and how much of your worst frames it cannot explain.
 - **Harmony patch timing** - `snitch patches on` times every other mod's prefixes, postfixes and finalizers under the mod that owns them.
+- **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings and mod list, without names or Steam ids. Paste it in Discord with Ctrl+V.
 - **State distributions** - NPCs by movement/visibility, trash by physics state, quests by state, + your own.
 - **Per-mod panels** - each mod that reports data gets its own toggleable, movable, resizable panel (counters, state, text, buttons, toggles).
 - **Log timeline** - a combined, chronological view of every mod's log output, filterable per mod.

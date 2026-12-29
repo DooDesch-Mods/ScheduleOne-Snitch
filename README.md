@@ -6,6 +6,8 @@
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2222) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/Snitch/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-Snitch/releases)
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2222) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Snitch/releases/latest).
+
 📖 **API documentation:** [docs.doodesch.de/mods/snitch/api/](https://docs.doodesch.de/mods/snitch/api/)
 
 > Snitch measures the **cost** and **state** of NPCs, trash, quests, and - through a tiny no-op API built on

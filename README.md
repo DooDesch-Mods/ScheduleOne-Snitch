@@ -37,7 +37,7 @@
 - **Unattributed time** - the part of a frame that ran inside no section at all, reported as its own line. When a frame is far worse than the median and the sections did not grow with it, Snitch says so instead of implying the rest is fine.
 - **Stutter causes** - every step of the engine's frame is timed, so each stutter is named: the mod that caused it (its OnUpdate, Harmony patch, MonoBehaviour or coroutine), a garbage collection with the mod that made most of the garbage, or the kind of game work (scripts, rendering, physics, loading, ...). The overlay shows the last stutter and its cause.
 - **Harmony patch timing** - opt-in wrapping of every other mod's prefixes, postfixes and finalizers, so per-frame cost that lives in a patch on a vanilla method shows up under the mod that owns it.
-- **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings and mod list, without names or Steam ids. Paste it in Discord with Ctrl+V.
+- **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings, mod list and what each mod reports about itself, without names or Steam ids. With [Polyfill](https://www.nexusmods.com/schedule1/mods/2452) 1.1.0 or newer installed, the errors of this and the last session are in it too. Paste it in Discord with Ctrl+V.
 - **State distributions** - NPCs by movement/visibility, trash by physics state, quests by state, and your own.
 - **Per-mod panels** - any mod that reports data gets its own panel (counters, state, text, action buttons, toggles) in the expanded in-game overlay and the web dashboard.
 - **Log timeline** - a combined, chronological view of every mod's log output, with per-mod filtering.
@@ -151,6 +151,15 @@ p.Toggle("Verbose", () => _v, x => _v = x);                       // an on/off c
 p.Log();                                                          // show this panel's log channel
 using (Profiler.Sample("MyMod.Pathfinding")) { ... }              // hand-time a sub-section
 ```
+
+Everything your panel shows is also in the file a player gets from **Create report**, in a section with your mod's name. For
+text that is too long for a panel, or that you only want in the report, add a provider. It runs once, when the file is written:
+
+```csharp
+Profiler.RegisterReport("MyMod", () => DescribeEverything(), "My Mod");   // Snitch 2.4.0 or newer, ignored by older ones
+```
+
+Snitch does not know your mod: a mod that should be in the report says so itself, and neither side needs the other installed.
 
 See the **[SnitchExample](https://github.com/DooDesch-Mods/ScheduleOne-SnitchExample)** mod for the full
 surface, and the **[Modder API documentation page](https://docs.doodesch.de/mods/snitch/guides/modder-api/)**.

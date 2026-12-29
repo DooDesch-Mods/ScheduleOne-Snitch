@@ -139,6 +139,15 @@ def main():
         check("report has " + head, head in body)
     check("no value is unknown", ": unknown" not in body, " ".join(re.findall(r"- .*: unknown", body)))
     check("mods are listed", re.search(r"^\| Snitch \|", body, re.M) and re.search(r"^\| Sideload \|", body, re.M))
+    if any("Radiance" in l for l in re.findall(r"^\| .*", body, re.M)):
+        part = body.split("## From Radiance", 1)[-1].split("\n## ", 1)[0]
+        for name in ("Settings: light ", "Working now: ", "Shaders: ", "Place: ", "Game time: ", "Weather: "):
+            check("Radiance reports " + name.strip(), "## From Radiance" in body and name in part, part)
+        check("everything of Radiance could be read", "not readable" not in part, part)
+    if "from Polyfill" in body:
+        check("errors come from Polyfill", "### Errors this session" in body and "### Errors last session" in body)
+    else:
+        check("the report says where errors come from", "\n## Errors\n" in body.replace("\r", "") and "Latest.log" in body)
     for what, word in (("Windows user", getpass.getuser()), ("PC name", platform.node())):
         check("no " + what, not re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", body, re.I))
     check("no user folder, drive path or Steam id", not re.search(r"[A-Z]:[\\/]|\\Users\\|7656119\d{10}", body))

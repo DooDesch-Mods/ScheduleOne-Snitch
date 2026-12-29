@@ -56,12 +56,13 @@ namespace Snitch.Reporting
             sb.AppendLine("- generated: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", Inv));
             sb.AppendLine("- scene: `" + SnitchCore.LastScene + "`   active: " + SnitchCore.Active);
             sb.AppendLine();
-            AppendMeasurements(sb, true);
+            AppendMeasurements(sb, true, null);
             return sb.ToString();
         }
 
-        /// <summary>Every measured table. Without <paramref name="withSections"/> the caller lists the sections itself.</summary>
-        internal static void AppendMeasurements(StringBuilder sb, bool withSections)
+        /// <summary>Every measured table. Without <paramref name="withSections"/> the caller lists the sections itself,
+        /// and counters and states for which <paramref name="listed"/> is true are left out, the caller lists those too.</summary>
+        internal static void AppendMeasurements(StringBuilder sb, bool withSections, Func<string, bool> listed)
         {
             FrameStats f = SnitchCore.LatestFrame;
             sb.AppendLine("## Frame time, last " + f.Samples + " frames");
@@ -167,7 +168,7 @@ namespace Snitch.Reporting
 
             sb.AppendLine("## Counters");
             sb.AppendLine();
-            var cs = SnitchCore.LatestCounters;
+            var cs = SnitchCore.LatestCounters?.Where(c => listed == null || !listed(c.Id)).ToList();
             if (cs == null || cs.Count == 0) sb.AppendLine("_none_");
             else
             {
@@ -179,24 +180,26 @@ namespace Snitch.Reporting
 
             sb.AppendLine("## State distributions");
             sb.AppendLine();
-            var st = SnitchCore.LatestStates;
+            var st = SnitchCore.LatestStates?.Where(s => listed == null || !listed(s.Id)).ToList();
             if (st == null || st.Count == 0) sb.AppendLine("_none_");
             else
-                foreach (StateSnapshot s in st)
-                {
-                    sb.Append("- **").Append(s.Title).Append("** (total ").Append(s.EffectiveTotal()).Append("): ");
-                    for (int i = 0; i < s.Buckets.Count; i++)
-                    {
-                        if (i > 0) sb.Append(", ");
-                        sb.Append(s.Buckets[i].Name).Append('=').Append(s.Buckets[i].Count);
-                    }
-                    sb.AppendLine();
-                }
+                foreach (StateSnapshot s in st) AppendState(sb, s);
             sb.AppendLine();
             sb.AppendLine("---");
             sb.AppendLine("_ProfilerRecorder engine counters are inert in this IL2CPP build; frame-time + GC are the truth. " +
                 "Vanilla section costs are self-measured (only wrapped methods) and include a small patch overhead. " +
                 "Everything not inside a wrapped section is reported as unattributed rather than left out._");
+        }
+
+        internal static void AppendState(StringBuilder sb, StateSnapshot s)
+        {
+            sb.Append("- **").Append(s.Title).Append("** (total ").Append(s.EffectiveTotal()).Append("): ");
+            for (int i = 0; i < s.Buckets.Count; i++)
+            {
+                if (i > 0) sb.Append(", ");
+                sb.Append(s.Buckets[i].Name).Append('=').Append(s.Buckets[i].Count);
+            }
+            sb.AppendLine();
         }
 
         private static string SectionsCsv()

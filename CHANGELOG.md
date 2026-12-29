@@ -2,6 +2,19 @@
 
 All notable changes to Snitch are documented here. Format based on [Keep a Changelog](https://keepachangelog.com).
 
+## [2.4.0] - 2026-12-29
+
+### Added
+
+- Create report now has a section for each mod that reports to Snitch, with its settings, values and last log lines.
+- With Polyfill 1.1.0 or newer installed, the report also has the errors of this and the last session.
+- Without Polyfill, the report tells you to send `MelonLoader/Latest.log` along.
+
+### For mod authors
+
+- Everything your panel shows is in the report by itself, with the same `Snitch.cs` you already use.
+- New `Profiler.RegisterReport(id, provider, title)` adds text to the report only. It runs once, when the file is written.
+
 ## [2.3.0] - 2026-12-24
 
 ### Added

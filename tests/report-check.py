@@ -152,6 +152,9 @@ def main():
         check("no " + what, not re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", body, re.I))
     check("no user folder, drive path or Steam id", not re.search(r"[A-Z]:[\\/]|\\Users\\|7656119\d{10}", body))
 
+    ok, out = run(slot, "snitch redact see https://www.nexusmods.com/schedule1/mods/2452", r"redacted: ")
+    check("a web address stays whole", ok and "redacted: see https://www.nexusmods.com/schedule1/mods/2452" in out, out)
+
     # The cleaner on text another mod could report.
     ok, out = run(slot, r"snitch redact C:\Users\Some_One\AppData\x.json 76561198000000001 on " + platform.node(), r"redacted: ")
     line = [l for l in out.splitlines() if "redacted: " in l][-1] if ok else out

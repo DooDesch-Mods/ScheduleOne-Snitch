@@ -17,8 +17,9 @@ namespace Snitch.Reporting
         private const RegexOptions Flags = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
         // The user folder first, because a user name can contain spaces, which end a path for the second rule.
-        private static readonly Regex UserFolder = new Regex(@"(?:[A-Z]:)?[\\/](?:Users|home)[\\/][^\\/|\r\n""]+", Flags);
-        private static readonly Regex Folders = new Regex(@"(?:[A-Z]:|<user>)[\\/](?:[^\\/|\r\n""<>:*?]+[\\/])*", Flags);
+        private static readonly Regex UserFolder = new Regex(@"(?:(?<![A-Z])[A-Z]:)?[\\/](?:Users|home)[\\/][^\\/|\r\n""':]+", Flags);
+        // A drive letter stands alone, so the "s:/" of a web address is not one.
+        private static readonly Regex Folders = new Regex(@"(?:(?<![A-Z])[A-Z]:|<user>)[\\/](?:[^\\/|\r\n""<>:*?]+[\\/])*", Flags);
         private static readonly Regex SteamId = new Regex(@"(?<!\d)7656119\d{10}(?!\d)", Flags);
 
         internal static string Clean(string text)

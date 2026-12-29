@@ -10,22 +10,21 @@
 
 📖 **API documentation:** [docs.doodesch.de/mods/snitch/api/](https://docs.doodesch.de/mods/snitch/api/)
 
-> Snitch measures the **cost** and **state** of NPCs, trash, quests, and - through a tiny no-op API built on
-> [S1API](https://github.com/ifBars/S1API) - any other mod's systems. Its in-game overlay is a
-> race-standings table (a compact lower-third, expandable to every mod's panel),
+> Snitch measures the **cost** and **state** of NPCs, trash, quests, and - through a tiny no-op API -
+> any other mod's systems. Its in-game overlay is a
+> race-standings table (a small card, expandable to every mod's panel),
 > alongside a combined log timeline and a live **[web dashboard](https://snitch.doodesch.de)** so you can see
 > frame times, section costs, and entity-state distributions in real time.
 
 ![Version](https://img.shields.io/badge/version-2.4.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-orange)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.x-green)
-![S1API](https://img.shields.io/badge/S1API-required-purple)
 ![Status](https://img.shields.io/badge/status-stable-brightgreen)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/snitch.svg)](https://polyfill.doomods.com/mod/snitch)
 
 [![MLVScan Snitch.dll](https://mlvscan.com/attestations/att_RmJH3afknv59y45u4ZvRrUU6/badge.svg)](https://mlvscan.com/attestations/att_RmJH3afknv59y45u4ZvRrUU6)
 
-![Snitch 2.0.0 - race standings](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/header.jpg)
+![Snitch - find what lags](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/header.jpg)
 
 **[Live dashboard](https://snitch.doodesch.de)** · **[Documentation](https://docs.doodesch.de/mods/snitch/)** · **[Modder example](https://github.com/DooDesch-Mods/ScheduleOne-SnitchExample)** · **[Dashboard source](https://github.com/DooDesch-Mods/ScheduleOne-SnitchWeb)** · **[Support](https://support.doodesch.de/snitch)**
 
@@ -36,7 +35,7 @@
 - **Section costs** - time named code sections (yours via the API, or vanilla hot paths like `NPCMovement.Update`).
 - **Unattributed time** - the part of a frame that ran inside no section at all, reported as its own line. When a frame is far worse than the median and the sections did not grow with it, Snitch says so instead of implying the rest is fine.
 - **Stutter causes** - every step of the engine's frame is timed, so each stutter is named: the mod that caused it (its OnUpdate, Harmony patch, MonoBehaviour or coroutine), a garbage collection with the mod that made most of the garbage, or the kind of game work (scripts, rendering, physics, loading, ...). The overlay shows the last stutter and its cause.
-- **Harmony patch timing** - opt-in wrapping of every other mod's prefixes, postfixes and finalizers, so per-frame cost that lives in a patch on a vanilla method shows up under the mod that owns it.
+- **Harmony patch timing** - every other mod's prefixes, postfixes and finalizers are timed too (`TimeModPatches`, on by default), so per-frame cost that lives in a patch on a vanilla method shows up under the mod that owns it.
 - **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings, mod list and what each mod reports about itself, without names or Steam ids. With [Polyfill](https://www.nexusmods.com/schedule1/mods/2452) 1.1.0 or newer installed, the errors of this and the last session are in it too. Paste it in Discord with Ctrl+V.
 - **State distributions** - NPCs by movement/visibility, trash by physics state, quests by state, and your own.
 - **Per-mod panels** - any mod that reports data gets its own panel (counters, state, text, action buttons, toggles) in the expanded in-game overlay and the web dashboard.
@@ -54,43 +53,43 @@
 | ![Compact overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-compact.jpg) | ![Expanded overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-expanded.jpg) |
 | Compact overlay (F6): ms per frame on one shared scale, the slowest mod marked, the others as a share of the frame | Expanded overlay: every mod's rows and panel |
 | ![Web dashboard](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/web-dashboard.jpg) | ![Phone remote](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/phone-remote.jpg) |
-| Web dashboard with the same bibs and colours | Phone remote |
+| Web dashboard: the same numbers in your browser | Phone remote: start, stop and reset from your phone |
 
-![Create report button](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/create-report.jpg)
-
-Create report: one click measures for 30 s and copies a report file for the mod's author.
+| | |
+|---|---|
+| ![Create report button](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/create-report.jpg) | ![Report file](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/report-file.jpg) |
+| Create report: one click measures for 30 s and copies a report file for the mod's author | What the author gets |
 
 ## Requirements
 
 | Requirement | Version / Notes |
 |---|---|
-| Schedule I | IL2CPP build |
-| MelonLoader | 0.7.x |
-| S1API | `ifBars-S1API_Forked` |
-| [Sideload](https://www.nexusmods.com/schedule1/mods/2360) 1.36.1+ | Draws the in-game overlay (auto-installed as a dependency). |
+| Schedule I | 0.4.9f5, IL2CPP (the normal Steam version) |
+| MelonLoader | [0.7.5 Open-Beta](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.5) |
+| [Sideload](https://www.nexusmods.com/schedule1/mods/2360) 1.38.5+ | Draws the in-game overlay (auto-installed as a dependency). |
 
 ## Installation
 
 ### Recommended: Nexus Mods
 
-1. Install **MelonLoader 0.7.x** for Schedule I ([melonwiki.xyz](https://melonwiki.xyz/)).
+1. Install [MelonLoader 0.7.5 Open-Beta](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.5) for Schedule I.
 2. Download Snitch from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2222) and install it with Vortex,
    or put **`Snitch.dll`** into your Schedule I `Mods/` folder.
-3. Get **S1API** and [Sideload](https://www.nexusmods.com/schedule1/mods/2360) 1.36.1 or newer the same way.
+3. Get [Sideload](https://www.nexusmods.com/schedule1/mods/2360) 1.38.5 or newer the same way.
 
 ### Thunderstore mod manager
 
-Install Snitch from the [Thunderstore page](https://thunderstore.io/c/schedule-i/p/DooDesch/Snitch/) with r2modman / Gale; the dependencies (MelonLoader, S1API, Sideload)
+Install Snitch from the [Thunderstore page](https://thunderstore.io/c/schedule-i/p/DooDesch/Snitch/) with r2modman / Gale; the dependencies
 pull in automatically.
 
 ### Manual
 
-Install MelonLoader 0.7.x, S1API and Sideload 1.36.1 or newer, then drop `Snitch.dll` into the game's `Mods/` folder.
+Install MelonLoader 0.7.5 Open-Beta and Sideload 1.38.5 or newer, then drop `Snitch.dll` into the game's `Mods/` folder.
 
 ## Configuration
 
-Settings live in `UserData/MelonPreferences.cfg` under `Snitch_01_Main` (or the in-game Mod Manager UI). The
-profiler is idle until you run `snitch start`.
+Settings live in `UserData/MelonPreferences.cfg` under `Snitch_01_Main`. The
+profiler is idle until you click Start or Create report, or run `snitch start`.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -129,8 +128,7 @@ Snitch's own console:
 - `snitch report [md|csv|all]` - export to `Mods/Snitch/runs/`.
 - `snitch report share` - the same as the Create report button; the file is in `Mods/Snitch/reports/`.
 
-Or open the **web dashboard** at **[snitch.doodesch.de](https://snitch.doodesch.de)** (or the copy bundled
-offline at `http://localhost:6140/`) - it auto-connects and shows frame times, section costs, and state
+Or open the **web dashboard** at **[snitch.doodesch.de](https://snitch.doodesch.de)** - it auto-connects and shows frame times, section costs, and state
 distributions live.
 
 ## For modders
@@ -239,14 +237,13 @@ Wrapped patches carry the wrapper's own overhead, the same as the vanilla probes
 ProfilerRecorder engine counters are inert in Schedule I's IL2CPP build, so Snitch relies on **frame-time +
 GC** as the truth and **self-measured section timing** (Harmony accumulators) for attribution. The web
 dashboard ([snitch.doodesch.de](https://snitch.doodesch.de), source at
-[ScheduleOne-SnitchWeb](https://github.com/DooDesch-Mods/ScheduleOne-SnitchWeb)) is served both from that
-hosted site and bundled inside the mod for offline use; either way the page connects straight to
-`ws://127.0.0.1:6140` so your data stays on your machine.
+[ScheduleOne-SnitchWeb](https://github.com/DooDesch-Mods/ScheduleOne-SnitchWeb)) connects
+straight to `ws://127.0.0.1:6140`, so your data stays on your machine.
 
 ## Compatibility
 
 Profiling is read-only and safe alongside other mods (it even observes their effects). State-mutating features
-(the ablation levers) run host-only in multiplayer. The profiler stays idle until you run `snitch start`.
+(the ablation levers) run host-only in multiplayer. The profiler stays idle until you click Start or Create report, or run `snitch start`.
 
 ## Use as a dependency
 
@@ -267,7 +264,7 @@ Join the DooDesch Mods Discord: update pings, polls on what comes next, and play
 
 ## Credits
 
-Built by DooDesch on [S1API](https://github.com/ifBars/S1API) by ifBars.
+Built by DooDesch on [MelonLoader](https://github.com/LavaGang/MelonLoader).
 
 ## License
 

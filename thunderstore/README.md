@@ -20,12 +20,11 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 ![Version](https://img.shields.io/badge/version-2.4.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-orange)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.x-green)
-![S1API](https://img.shields.io/badge/S1API-required-purple)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/snitch.svg)](https://polyfill.doomods.com/mod/snitch)
 
 [![MLVScan Snitch.dll](https://mlvscan.com/attestations/att_RmJH3afknv59y45u4ZvRrUU6/badge.svg)](https://mlvscan.com/attestations/att_RmJH3afknv59y45u4ZvRrUU6)
 
-![Snitch 2.0.0 - race standings](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/header.jpg)
+![Snitch - find what lags](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/header.jpg)
 
 **[Live dashboard](https://snitch.doodesch.de)** · **[Documentation](https://docs.doodesch.de/mods/snitch/)** · **[Modder example](https://github.com/DooDesch-Mods/ScheduleOne-SnitchExample)** · **[Support](https://support.doodesch.de/snitch)**
 
@@ -35,7 +34,7 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 - **Frame time** distribution + fps + GC pressure - the load-bearing, build-independent truth.
 - **Section costs** - time named code sections (yours, or vanilla hot paths like `NPCMovement.Update`).
 - **Unattributed time** - an `(unattributed)` row for the part of a frame that ran inside no section at all, and how much of your worst frames it cannot explain.
-- **Harmony patch timing** - `snitch patches on` times every other mod's prefixes, postfixes and finalizers under the mod that owns them.
+- **Harmony patch timing** - every other mod's prefixes, postfixes and finalizers are timed under the mod that owns them (`TimeModPatches`, on by default).
 - **Report for modders** - one click on Create report measures for 30 s and puts a text file on your clipboard: frame rate, slowest mods, stutters, PC, settings, mod list and what each mod reports about itself, without names or Steam ids. With [Polyfill](https://www.nexusmods.com/schedule1/mods/2452) 1.1.0 or newer installed, the errors of this and the last session are in it too. Paste it in Discord with Ctrl+V.
 - **State distributions** - NPCs by movement/visibility, trash by physics state, quests by state, + your own.
 - **Per-mod panels** - each mod that reports data gets its own toggleable, movable, resizable panel (counters, state, text, buttons, toggles).
@@ -48,6 +47,7 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 
 ## Screenshots
 
+![Compact overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-compact.jpg)
 ![Expanded overlay](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/overlay-expanded.jpg)
 ![Web dashboard](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Snitch/main/docs/img/web-dashboard.jpg)
 
@@ -55,9 +55,8 @@ distributions in real time, and make your mod (or vanilla gameplay) faster.
 
 | Requirement | Notes |
 |---|---|
-| MelonLoader | 0.7.x (IL2CPP) |
-| S1API | `ifBars-S1API_Forked` |
-| Sideload 1.36.1+ | Draws the in-game overlay (auto-installed as a dependency). |
+| MelonLoader | 0.7.5 Open-Beta (IL2CPP) |
+| Sideload 1.38.5+ | Draws the in-game overlay (auto-installed as a dependency). |
 
 ## Use it
 
@@ -93,7 +92,7 @@ Full example: **[ScheduleOne-SnitchExample](https://github.com/DooDesch-Mods/Sch
 
 ProfilerRecorder engine counters are inert in Schedule I's IL2CPP build, so Snitch relies on frame-time + GC
 and self-measured section timing. Profiling is local and safe in multiplayer; state-mutating features run
-host-only. Everything is idle until you `snitch start`.
+host-only. Everything is idle until you click Start or Create report, or run `snitch start`.
 
 ## Community
 
@@ -103,7 +102,7 @@ Join the DooDesch Mods Discord: update pings, polls on what comes next, and play
 
 ## Credits
 
-Built by DooDesch on [S1API](https://github.com/ifBars/S1API).
+Built by DooDesch on [MelonLoader](https://github.com/LavaGang/MelonLoader).
 
 ## License
 

@@ -75,6 +75,7 @@ namespace Snitch.Api
         private static Action<string, string, string, double, double, double, string, Func<double>, Action<double>> _registerSlider;
         private static Action<string, Func<string>> _registerText;
         private static Action<string> _bindPanelLog;
+        private static Action<string, string, Func<string>> _registerReport;
         private static Action<string, int, string> _log;
 
         /// <summary>True only when the Snitch host is installed AND sampling is currently armed. Gate hot loops
@@ -256,6 +257,27 @@ namespace Snitch.Api
             else _pending.Add(() => _registerText?.Invoke(panelId, provider));
         }
 
+        /// <summary>Add a section to the file a player gets from Snitch's "Create report" button. What your panel shows
+        /// is in that file already; use this for text that is too long for a panel or expensive to collect. It is asked
+        /// for once, on the main thread, when the file is written. Snitch takes player names, Steam ids and folders out
+        /// of it. Load-order-proof; does nothing on a Snitch older than 2.4.0.</summary>
+        /// <param name="id">Your mod's id, e.g. "MyMod". The same id again replaces the section. Null or empty is ignored.</param>
+        /// <param name="provider">Returns the text, plain or Markdown with headings from ### down. Null is ignored; empty text leaves the section out.</param>
+        /// <param name="title">The heading of the section. Null or empty shows the id.</param>
+        /// <example>
+        /// <code>
+        ///   Profiler.RegisterReport("MyMod", () =&gt; Jobs.DescribeAll(), "My Mod jobs");
+        /// </code>
+        /// </example>
+        public static void RegisterReport(string id, Func<string> provider, string title = null)
+        {
+            if (provider == null || string.IsNullOrEmpty(id)) return;
+            string t = title;
+            EnsureBound();
+            if (_registerReport != null) _registerReport(id, t, provider);
+            else _pending.Add(() => _registerReport?.Invoke(id, t, provider));
+        }
+
         /// <summary>Mark that a panel should display its own log channel (the lines you send via <see cref="Log"/> /
         /// <see cref="Panel.Write"/> with the same id). Load-order-proof.</summary>
         /// <param name="panelId">The id passed to <see cref="RegisterPanel"/>, e.g. "MyMod". It is also the log channel.</param>
@@ -386,6 +408,7 @@ namespace Snitch.Api
                 _registerSlider = Get<Action<string, string, string, double, double, double, string, Func<double>, Action<double>>>(t, "RegisterSlider");
                 _registerText = Get<Action<string, Func<string>>>(t, "RegisterText");
                 _bindPanelLog = Get<Action<string>>(t, "BindPanelLog");
+                _registerReport = Get<Action<string, string, Func<string>>>(t, "RegisterReport");
                 _log = Get<Action<string, int, string>>(t, "Log");
 
                 if (_isEnabled == null) { _lastBindError = "host bridge is not filled in yet"; return -1; }   // retried later
@@ -481,6 +504,10 @@ namespace Snitch.Api
 
         /// <summary>A free-text, multi-line readout in this panel.</summary>
         public Panel Text(Func<string> provider) { Profiler.RegisterText(_id, provider); return this; }
+
+        /// <summary>Text for the "Create report" file only, not shown in the panel. See <see cref="Profiler.RegisterReport"/>.</summary>
+        /// <param name="provider">Returns the text. Asked for once, when the file is written.</param>
+        public Panel Report(Func<string> provider) { Profiler.RegisterReport(_id, provider); return this; }
 
         /// <summary>A clickable button (replaces a debug hotkey action).</summary>
         /// <param name="label">The button text, e.g. "Force cosmetic". The id for <c>snitch act</c> is built as in <see cref="Profiler.RegisterAction"/>.</param>

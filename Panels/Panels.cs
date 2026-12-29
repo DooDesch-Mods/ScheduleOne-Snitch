@@ -71,6 +71,33 @@ namespace Snitch.Panels
         public readonly List<SliderItem> Sliders = new List<SliderItem>(4);
     }
 
+    /// <summary>Text a mod adds to the "Create report" file only. It is asked for once, when the file is written.</summary>
+    internal sealed class ReportItem
+    {
+        public string Id;
+        public string Title;
+        public Func<string> Read;
+    }
+
+    /// <summary>What mods add to the report beyond their panel. Kept apart from the panels, so a mod that only
+    /// reports gets no empty window in the overlay.</summary>
+    internal static class ReportRegistry
+    {
+        private static readonly List<ReportItem> _items = new List<ReportItem>(4);
+
+        internal static IReadOnlyList<ReportItem> All => _items;
+
+        internal static void Register(string id, string title, Func<string> read)
+        {
+            if (read == null || string.IsNullOrEmpty(id)) return;
+            var item = new ReportItem { Id = id, Title = string.IsNullOrEmpty(title) ? id : title, Read = read };
+            int at = _items.FindIndex(i => i.Id == id);
+            if (at >= 0) _items[at] = item; else _items.Add(item);
+        }
+
+        internal static bool Has(string id) => _items.Exists(i => i.Id == id);
+    }
+
     /// <summary>
     /// Registry of per-mod panels - the counterpart to <see cref="Registries.CounterRegistry"/>/<see cref="Registries.StateRegistry"/>.
     /// Mods register panels/actions/toggles/text through the Snitch.Api shim (load-order-proof); the HUD window

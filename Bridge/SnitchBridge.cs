@@ -36,5 +36,7 @@ namespace Snitch.Bridge
         // contract stays standard-BCL-only, like every other field here.
         public static Action<string, string, string, double, double, double, string, Func<double>, Action<double>> RegisterSlider;
         // panelId, sliderId, label, min, max, step (0 = continuous), unit, get, set
+
+        public static Action<string, string, Func<string>> RegisterReport;   // id, title, text for the "Create report" file
     }
 }

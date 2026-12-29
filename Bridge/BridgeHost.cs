@@ -80,6 +80,7 @@ namespace Snitch.Bridge
             SnitchBridge.RegisterSlider = (panelId, sliderId, label, min, max, step, unit, get, set) =>
                 PanelRegistry.RegisterSlider(panelId, sliderId, label, min, max, step, unit, get, set);
             SnitchBridge.RegisterText = (panelId, provider) => PanelRegistry.RegisterText(panelId, provider);
+            SnitchBridge.RegisterReport = (id, title, provider) => ReportRegistry.Register(id, title, provider);
             SnitchBridge.BindPanelLog = panelId => PanelRegistry.BindPanelLog(panelId);
             SnitchBridge.Log = (channel, level, message) => LogHub.Write(channel, level, message);
         }

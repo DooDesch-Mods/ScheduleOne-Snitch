@@ -156,8 +156,9 @@ namespace Snitch.Reporting
             AppendPc(sb);
             AppendGame(sb);
             AppendMods(sb);
+            ModSections.Append(sb);
             AppendSections(sb, riders);
-            ReportWriter.AppendMeasurements(sb, false);
+            ReportWriter.AppendMeasurements(sb, false, ModSections.Lists);
             return sb.ToString();
         }
 

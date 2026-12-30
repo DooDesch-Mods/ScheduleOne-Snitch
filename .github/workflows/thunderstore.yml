@@ -1,7 +1,8 @@
 name: Thunderstore build
 
 # Builds the release's Thunderstore package (without the update check) and attaches it to the release. The daily
-# upload in DooDesch-Mods/.github takes only that asset.
+# upload in DooDesch-Mods/.github takes only that asset. The same file in every mod: what to build is read from
+# the release workflow. Rolled out by Workspace/tools/thunderstore/rollout.py.
 
 on:
   workflow_run:
@@ -22,5 +23,4 @@ jobs:
     uses: DooDesch-Mods/.github/.github/workflows/thunderstore-build.yml@main
     with:
       tag: ${{ github.event.workflow_run.head_branch || inputs.tag }}
-      projects: Snitch.csproj
     secrets: inherit

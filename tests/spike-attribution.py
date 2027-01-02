@@ -14,6 +14,7 @@ Cases (the test kit's code is timed under the group "SnitchTest", as if it were 
   burn 80 patch      spun inside a Harmony prefix   -> cause SnitchTest.SpikePatch.Prefix, mod SnitchTest
   burn 80 behaviour  spun in an injected MonoBehaviour's Update -> SnitchTest.SpikeBehaviour.Update
   burn 80 coroutine  spun in a MelonCoroutines coroutine -> SnitchTest.SpikeKit.BurnRoutine (coroutine)
+  burn 80 framework  spun in work a framework section does for the mod SnitchOwner -> that mod, not the framework
   burn gc            a forced game collection       -> cause "Garbage collection", frame marked GC
   burn garbage       allocations in SnitchTest.Alloc, then a game collection -> mod SnitchTest
   burn garbage net   the same on the .NET heap      -> cause ".NET garbage collection", mod SnitchTest
@@ -331,6 +332,8 @@ def main():
     case(slot, "snitch burn 80 behaviour", "inside SpikeBehaviour.Update", "SnitchTest.SpikeBehaviour.Update", "SnitchTest")
     time.sleep(1.0)
     case(slot, "snitch burn 80 coroutine", "inside coroutine BurnRoutine", "SnitchTest.SpikeKit.BurnRoutine (coroutine)", "SnitchTest")
+    time.sleep(1.0)
+    case(slot, "snitch burn 80 framework", "inside a framework, for SnitchOwner", "SnitchOwner.SnitchTest vehicle", "SnitchOwner")
     time.sleep(1.0)
     game_case(slot, deep=False)
     time.sleep(1.0)

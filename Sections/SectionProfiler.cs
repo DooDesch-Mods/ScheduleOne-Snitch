@@ -32,6 +32,9 @@ namespace Snitch.Sections
             public int CallsThisFrame;
             public int Depth;            // nesting/recursion guard (>0 = already inside)
             public long StartTs;         // outermost start timestamp
+            public long HandedAtStart;   // _handedTicks when this label opened
+            public bool HandsOver;       // opened for another mod: its time leaves the sections around it
+            public string OwnerBefore;   // the owner to go back to when it closes
             public readonly double[] MsRing = new double[Window];
             public readonly int[] CallRing = new int[Window];
             public int Head, Count;
@@ -61,6 +64,14 @@ namespace Snitch.Sections
         private static long _rootStartTs;
         private static long _rootTicksThisFrame;
 
+        // ----- work done for another mod -----
+        // A framework runs other mods' code inside its own sections. BeginFor names the mod the work belongs to, and
+        // that time then leaves every section around it, so the framework is not charged for it. _handedTicks grows by
+        // the whole span when such a section closes; each open section subtracts what it grew by since it opened.
+        private static readonly Dictionary<(string owner, string section), int> _idByOwner = new Dictionary<(string, string), int>();
+        private static long _handedTicks;
+        private static string _owner;
+
         /// <summary>Intern a label and get its fast int handle (creates the accumulator on first use).</summary>
         internal static int GetId(string label)
         {
@@ -73,6 +84,24 @@ namespace Snitch.Sections
         }
 
         // ----- hot path (alloc-free) -----
+
+        /// <summary>Open "&lt;owner&gt;.&lt;section&gt;", with <paramref name="owner"/> a group name. Its time leaves the
+        /// sections around it. Inside a section of the same owner it is an ordinary nested section.</summary>
+        internal static int BeginFor(string owner, string section)
+        {
+            if (!_idByOwner.TryGetValue((owner, section), out int id))
+                _idByOwner[(owner, section)] = id = GetId(owner + "." + section);
+            bool opens = _all[id].Depth == 0;
+            Begin(id);
+            if (opens && _owner != owner)
+            {
+                Accumulator a = _all[id];
+                a.HandsOver = true;
+                a.OwnerBefore = _owner;
+                _owner = owner;
+            }
+            return id;
+        }
 
         internal static void Begin(int id)
         {
@@ -91,6 +120,7 @@ namespace Snitch.Sections
                 now = Stopwatch.GetTimestamp();
                 haveNow = true;
                 a.StartTs = now;
+                a.HandedAtStart = _handedTicks;
             }
             if (_globalDepth++ == 0)               // ... and the outermost section of all starts the root clock
             {
@@ -118,7 +148,14 @@ namespace Snitch.Sections
             long now = Stopwatch.GetTimestamp();
             if (closesLabel)
             {
-                a.TicksThisFrame += now - a.StartTs;
+                long span = now - a.StartTs;
+                a.TicksThisFrame += span - (_handedTicks - a.HandedAtStart);
+                if (a.HandsOver)
+                {
+                    _handedTicks = a.HandedAtStart + span;   // the whole span, which covers what was handed over inside it
+                    _owner = a.OwnerBefore;
+                    a.HandsOver = false;
+                }
                 a.CallsThisFrame++;
             }
             else if (a.Depth < 0) a.Depth = 0;
@@ -153,7 +190,10 @@ namespace Snitch.Sections
                 a.TicksThisFrame = 0;
                 a.CallsThisFrame = 0;
                 a.Depth = 0;
+                a.HandsOver = false;
             }
+            _handedTicks = 0;
+            _owner = null;
             double rootMs = _rootTicksThisFrame * TickToMs;
             _rootTicksThisFrame = 0;
             _globalDepth = 0;
@@ -165,11 +205,13 @@ namespace Snitch.Sections
             for (int i = 0; i < _all.Count; i++)
             {
                 Accumulator a = _all[i];
-                a.Head = 0; a.Count = 0; a.TicksThisFrame = 0; a.CallsThisFrame = 0; a.Depth = 0;
+                a.Head = 0; a.Count = 0; a.TicksThisFrame = 0; a.CallsThisFrame = 0; a.Depth = 0; a.HandsOver = false;
                 a.GameHeapBytes = 0; a.NetBytes = 0; a.GameHeapTotal = 0; a.NetTotal = 0;
             }
             _globalDepth = 0;
             _rootTicksThisFrame = 0;
+            _handedTicks = 0;
+            _owner = null;
             _sp = 0;
             _outsideGameHeap = 0; _outsideNet = 0; _outsideGameHeapTotal = 0; _outsideNetTotal = 0;
             _haveBaseline = false;

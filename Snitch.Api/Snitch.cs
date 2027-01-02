@@ -60,6 +60,7 @@ namespace Snitch.Api
         private static readonly List<Action> _pending = new List<Action>();
         private static Func<bool> _isEnabled;
         private static Func<string, int> _beginScope;
+        private static Func<Assembly, string, string, int> _beginScopeFor;
         private static Action<int> _endScope;
         private static Action<string> _beginLabel;
         private static Action<string> _endLabel;
@@ -94,6 +95,36 @@ namespace Snitch.Api
             EnsureBound();
             if (_beginScope == null) return default;
             return new Scope(_beginScope(label));
+        }
+
+        /// <summary>
+        /// For frameworks: time work you do for another mod, such as its callback, its page or its vehicle. The time
+        /// counts for that mod and leaves the sections around it, so a stutter names the mod that caused it instead of
+        /// your framework's OnUpdate. Inside a section of the same owner it is an ordinary part of that section.
+        /// On a Snitch older than 2.5.0 the section appears under the owner's assembly name and your own sections still contain it.
+        /// </summary>
+        /// <param name="owner">The assembly of the mod the work is for, e.g. the one that registered with you or <c>callback.Method.Module.Assembly</c>. Null times nothing.</param>
+        /// <param name="section">What runs, with your framework's name in it, e.g. "MyFramework vehicle update". Use a fixed string or keep it: building one every frame makes garbage.</param>
+        /// <returns>A scope that stops the timer when it is disposed.</returns>
+        /// <example>
+        /// <code>
+        ///   using (Profiler.SampleFor(vehicle.Owner, "MyFramework vehicle update")) vehicle.Tick();
+        /// </code>
+        /// </example>
+        public static Scope SampleFor(Assembly owner, string section) => owner == null ? default : SampleFor(owner, null, section);
+
+        /// <summary>The same for an owner that has no assembly, such as a folder of files your framework loads.</summary>
+        /// <param name="owner">The name to show as the mod. Null or empty times nothing.</param>
+        /// <param name="section">What runs, with your framework's name in it.</param>
+        /// <returns>A scope that stops the timer when it is disposed.</returns>
+        public static Scope SampleFor(string owner, string section) => string.IsNullOrEmpty(owner) ? default : SampleFor(null, owner, section);
+
+        private static Scope SampleFor(Assembly assembly, string name, string section)
+        {
+            EnsureBound();
+            if (_beginScopeFor != null) return new Scope(_beginScopeFor(assembly, name, section));
+            if (_beginScope == null || !_isEnabled()) return default;
+            return new Scope(_beginScope((name ?? assembly.GetName().Name).Replace('.', '_').Replace(' ', '_') + "." + section));
         }
 
         /// <summary>Manual section begin (pair with <see cref="End"/>). Prefer <see cref="Sample"/>.</summary>
@@ -393,6 +424,7 @@ namespace Snitch.Api
 
                 _isEnabled = Get<Func<bool>>(t, "IsEnabled");
                 _beginScope = Get<Func<string, int>>(t, "BeginScope");
+                _beginScopeFor = Get<Func<Assembly, string, string, int>>(t, "BeginScopeFor");
                 _endScope = Get<Action<int>>(t, "EndScope");
                 _beginLabel = Get<Action<string>>(t, "BeginLabel");
                 _endLabel = Get<Action<string>>(t, "EndLabel");

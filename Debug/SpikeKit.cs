@@ -24,6 +24,8 @@ namespace Snitch.Testing
     /// <item><c>... game</c> spins inside the game's own script ScheduleOne.Tools.MonoBehaviourEvents.Update, which
     /// calls its onUpdate event every frame; the test kit only adds the listener. No mod section is open there, so
     /// the stutter is the game's: "Scripts" with deep probes off, the class with them on.</item>
+    /// <item><c>... framework</c> spins in work a framework section (SnitchTest.Framework) does for another mod,
+    /// "SnitchOwner", so that mod has to be named and not the framework.</item>
     /// <item><c>snitch burn gc</c> forces a game garbage collection.</item>
     /// <item><c>snitch burn garbage [net]</c> allocates inside SnitchTest.Alloc over 30 frames, then forces a game
     /// (or .NET) collection outside every section, so the collection's garbage is the test kit's.</item>
@@ -31,7 +33,7 @@ namespace Snitch.Testing
     /// </summary>
     internal static class SpikeKit
     {
-        private enum Site { None, Outside, Section, Patch, Behaviour, Coroutine, Game }
+        private enum Site { None, Outside, Section, Patch, Behaviour, Coroutine, Game, Framework }
 
         private static int _burnMs;
         private static Site _site;
@@ -61,7 +63,7 @@ namespace Snitch.Testing
                 _garbageFrame = 0;
                 return $"burn: {(_garbageNet ? ".NET" : "game")} garbage run armed ({CollectAt} frames, then a collection).";
             }
-            const string usage = "usage: snitch burn <ms 1-2000> [section|patch|behaviour|coroutine|game] | snitch burn gc | snitch burn garbage [net]";
+            const string usage = "usage: snitch burn <ms 1-2000> [section|patch|behaviour|coroutine|game|framework] | snitch burn gc | snitch burn garbage [net]";
             if (!int.TryParse(a, out int ms) || ms < 1 || ms > 2000) return usage;
 
             Site site;
@@ -73,6 +75,7 @@ namespace Snitch.Testing
                 case "behaviour": site = Site.Behaviour; break;
                 case "coroutine": site = Site.Coroutine; break;
                 case "game": site = Site.Game; break;
+                case "framework": site = Site.Framework; break;
                 default: return usage;
             }
 
@@ -97,6 +100,7 @@ namespace Snitch.Testing
                 case Site.Behaviour: return "inside SpikeBehaviour.Update";
                 case Site.Coroutine: return "inside coroutine BurnRoutine";
                 case Site.Game: return "inside the game script MonoBehaviourEvents.Update";
+                case Site.Framework: return "inside a framework, for SnitchOwner";
                 default: return "outside any section";
             }
         }
@@ -116,7 +120,7 @@ namespace Snitch.Testing
             GarbageStep();
             PatchedHook();
 
-            if (_site != Site.Outside && _site != Site.Section) return;
+            if (_site != Site.Outside && _site != Site.Section && _site != Site.Framework) return;
             int ms = Take(_site);
             if (ms <= 0) return;
             Site site = _site;
@@ -128,6 +132,15 @@ namespace Snitch.Testing
                 Spin(ms, Where(site));
                 SectionProfiler.End(_sectionId);
             }
+            else if (site == Site.Framework)
+            {
+                int framework = SectionProfiler.GetId("SnitchTest.Framework");
+                SectionProfiler.Begin(framework);
+                int work = SectionProfiler.BeginFor("SnitchOwner", "SnitchTest vehicle");
+                Spin(ms, Where(site));
+                SectionProfiler.End(work);
+                SectionProfiler.End(framework);
+            }
             else Spin(ms, Where(site));
         }
 
@@ -137,7 +150,7 @@ namespace Snitch.Testing
             if (_burnMs <= 0 || _site != site) return 0;
             int ms = _burnMs;
             _burnMs = 0;
-            if (site != Site.Outside && site != Site.Section) _site = Site.None;
+            if (site != Site.Outside && site != Site.Section && site != Site.Framework) _site = Site.None;
             return ms;
         }
 

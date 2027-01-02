@@ -205,6 +205,20 @@ namespace Snitch.Vanilla
             return GroupName(name);
         }
 
+        private static readonly Dictionary<Assembly, string> _groupByAssembly = new Dictionary<Assembly, string>();
+
+        /// <summary>The group of the mod an assembly belongs to, so work a framework does for it lands on the same mod
+        /// as its own OnUpdate. An assembly that is no mod (a library) goes by its own name.</summary>
+        internal static string GroupOf(Assembly assembly)
+        {
+            if (_groupByAssembly.TryGetValue(assembly, out string group)) return group;
+            IEnumerable<MelonMod> mods = RegisteredMods();
+            if (mods != null)
+                foreach (MelonMod mod in mods)
+                    if (mod != null && mod.GetType().Assembly == assembly) { group = ModName(mod); break; }
+            return _groupByAssembly[assembly] = group ?? GroupName(assembly.GetName().Name);
+        }
+
         /// <summary>The section GROUP a mod's labels sort under. The group prefix splits on the first '.', so the
         /// name has to stay dot-free - and every source of labels for one mod (lifecycle methods, Harmony patches)
         /// has to derive it the same way, or one mod would appear as two groups.</summary>

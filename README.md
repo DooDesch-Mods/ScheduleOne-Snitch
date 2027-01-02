@@ -157,6 +157,13 @@ text that is too long for a panel, or that you only want in the report, add a pr
 Profiler.RegisterReport("MyMod", () => DescribeEverything(), "My Mod");   // Snitch 2.4.0 or newer, ignored by older ones
 ```
 
+Does your mod run code for other mods, such as their callbacks, pages or vehicles? Say whose work it is, and the time
+counts for that mod instead of yours. A stutter then names the mod that caused it:
+
+```csharp
+using (Profiler.SampleFor(vehicle.OwnerAssembly, "MyFramework vehicle update")) vehicle.Tick();   // Snitch 2.5.0 or newer
+```
+
 Snitch does not know your mod: a mod that should be in the report says so itself, and neither side needs the other installed.
 
 See the **[SnitchExample](https://github.com/DooDesch-Mods/ScheduleOne-SnitchExample)** mod for the full

@@ -31,6 +31,13 @@ namespace Snitch.Bridge
             };
             SnitchBridge.EndScope = token => { if (token > 0) SectionProfiler.End(token - 1); };
 
+            SnitchBridge.BeginScopeFor = (assembly, name, section) =>
+            {
+                if (!SnitchCore.Active) return 0;
+                string owner = assembly != null ? Vanilla.AutoInstrument.GroupOf(assembly) : Vanilla.AutoInstrument.GroupName(name);
+                return SectionProfiler.BeginFor(owner, string.IsNullOrEmpty(section) ? "(unnamed)" : section) + 1;
+            };
+
             SnitchBridge.BeginLabel = label => { if (SnitchCore.Active) SectionProfiler.Begin(label); };
             SnitchBridge.EndLabel = label => { if (SnitchCore.Active) SectionProfiler.End(label); };
 

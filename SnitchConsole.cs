@@ -138,7 +138,7 @@ namespace Snitch
                 + "and the recent stutters with their cause; 'garbage' lists who allocated what since sampling started; 'deep on' times the game's own scripts by class, which costs frame time; 'report share' makes the report file for a modder and puts it on the clipboard)");
 #if DEBUG
             Log("debug: where <elementId> logs the screen centre of an overlay element. "
-                + "burn <ms> [section|patch|behaviour|coroutine|game] | burn gc | burn garbage [net] makes a test stutter.");
+                + "burn <ms> [section|patch|behaviour|coroutine|game|framework] | burn gc | burn garbage [net] makes a test stutter.");
 #endif
         }
 

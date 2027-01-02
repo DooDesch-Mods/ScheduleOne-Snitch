@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 
 namespace Snitch.Bridge
 {
@@ -38,5 +39,7 @@ namespace Snitch.Bridge
         // panelId, sliderId, label, min, max, step (0 = continuous), unit, get, set
 
         public static Action<string, string, Func<string>> RegisterReport;   // id, title, text for the "Create report" file
+
+        public static Func<Assembly, string, string, int> BeginScopeFor;     // owner assembly, owner name (used when the assembly is null), section -> token
     }
 }
